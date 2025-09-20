@@ -1,0 +1,184 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DB_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model ScheduledTasks {
+  createdAt     DateTime                  @default(now())
+  event         Events?                   @relation(fields: [eventId], references: [id])
+  eventId       String?
+  id            String                    @id @default(cuid())
+  lastRunAt     DateTime?
+  payload       Json?
+  runCount      Int?
+  scheduledTime DateTime?
+  status        EnumScheduledTasksStatus?
+  taskName      String?
+  updatedAt     DateTime                  @updatedAt
+}
+
+model Events {
+  createdAt               DateTime             @default(now())
+  description             String?
+  endDate                 DateTime?
+  eventAssignmentsItems   EventAssignments[]
+  eventRegistrationsItems EventRegistrations[]
+  id                      String               @id @default(cuid())
+  location                String?
+  metadata                Json?
+  name                    String?
+  organizer               String?
+  registrationFormsItems  RegistrationForms[]
+  scheduledTasksItems     ScheduledTasks[]
+  startDate               DateTime?
+  status                  EnumEventsStatus?
+  updatedAt               DateTime             @updatedAt
+  userTypeAnalyticsItems  UserTypeAnalytics[]
+  webhookLogsItems        WebhookLogs[]
+}
+
+model UserProfiles {
+  createdAt    DateTime                   @default(now())
+  email        String?
+  fullName     String?
+  id           String                     @id @default(cuid())
+  isActive     Boolean?
+  lastLogin    DateTime?
+  passwordHash String?
+  role         EnumUserProfilesRole?
+  typeField    EnumUserProfilesTypeField?
+  updatedAt    DateTime                   @updatedAt
+}
+
+model RegistrationForms {
+  createdAt  DateTime @default(now())
+  event      Events?  @relation(fields: [eventId], references: [id])
+  eventId    String?
+  formSchema Json?
+  id         String   @id @default(cuid())
+  isActive   Boolean?
+  updatedAt  DateTime @updatedAt
+}
+
+model WebhookLogs {
+  createdAt       DateTime  @default(now())
+  errorMessage    String?
+  event           Events?   @relation(fields: [eventId], references: [id])
+  eventId         String?
+  externalService String?
+  id              String    @id @default(cuid())
+  payload         Json?
+  response        Json?
+  statusCode      Int?
+  timestamp       DateTime?
+  updatedAt       DateTime  @updatedAt
+  webhookEvent    String?
+}
+
+model SystemAlerts {
+  alertType    String?
+  createdAt    DateTime  @default(now())
+  id           String    @id @default(cuid())
+  message      String?
+  relatedEvent String?
+  resolved     Boolean?
+  severity     String?
+  timestamp    DateTime?
+  updatedAt    DateTime  @updatedAt
+}
+
+model UserTypeAnalytics {
+  createdAt   DateTime                       @default(now())
+  event       Events?                        @relation(fields: [eventId], references: [id])
+  eventId     String?
+  id          String                         @id @default(cuid())
+  metadata    Json?
+  metricName  String?
+  metricValue Float?
+  updatedAt   DateTime                       @updatedAt
+  userType    EnumUserTypeAnalyticsUserType?
+}
+
+model EventRegistrations {
+  checkInTime DateTime?
+  createdAt   DateTime                      @default(now())
+  event       Events?                       @relation(fields: [eventId], references: [id])
+  eventId     String?
+  extras      Json?
+  form        String?
+  id          String                        @id @default(cuid())
+  status      EnumEventRegistrationsStatus?
+  updatedAt   DateTime                      @updatedAt
+  user        String?
+}
+
+model EventAssignments {
+  assignedAt DateTime?
+  createdAt  DateTime                    @default(now())
+  event      Events?                     @relation(fields: [eventId], references: [id])
+  eventId    String?
+  id         String                      @id @default(cuid())
+  role       EnumEventAssignmentsRole?
+  status     EnumEventAssignmentsStatus?
+  updatedAt  DateTime                    @updatedAt
+  user       String?
+}
+
+model TaskExecutionLogs {
+  createdAt     DateTime  @default(now())
+  errorField    String?
+  executionTime DateTime?
+  id            String    @id @default(cuid())
+  output        Json?
+  success       Boolean?
+  task          String?
+  updatedAt     DateTime  @updatedAt
+}
+
+model User {
+  createdAt DateTime @default(now())
+  email     String?  @unique
+  firstName String?
+  id        String   @id @default(cuid())
+  lastName  String?
+  password  String
+  roles     Json
+  updatedAt DateTime @updatedAt
+  username  String   @unique
+}
+
+enum EnumScheduledTasksStatus {
+  Option1
+}
+
+enum EnumEventsStatus {
+  Option1
+}
+
+enum EnumUserProfilesRole {
+  Option1
+}
+
+enum EnumUserProfilesTypeField {
+  Option1
+}
+
+enum EnumUserTypeAnalyticsUserType {
+  Option1
+}
+
+enum EnumEventRegistrationsStatus {
+  Option1
+}
+
+enum EnumEventAssignmentsRole {
+  Option1
+}
+
+enum EnumEventAssignmentsStatus {
+  Option1
+}
